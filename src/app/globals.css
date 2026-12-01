@@ -577,20 +577,78 @@ body {
   word-break: break-word;
 }
 
-/* ===== 第2段階用 投稿／投稿しない プレースホルダ ===== */
-.post-placeholder {
+/* ===== 投稿パネル（ペンネーム入力＋投稿／投稿しない） ===== */
+.post-panel {
   margin-top: 22px;
-  background: var(--bg);
-  border: 2.5px dashed var(--ink);
-  padding: 14px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: -6px 6px 0 var(--yellow);
+  padding: 16px 14px;
+  transform: rotate(0.4deg);
 }
 
-.post-placeholder-label {
-  font-size: 10px;
+.post-panel-label {
+  font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+
+.author-field {
+  margin-bottom: 14px;
+}
+
+.author-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.author-label small {
+  font-size: 10px;
+  font-weight: 700;
   color: var(--muted);
-  margin-bottom: 10px;
+}
+
+.author-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2.5px solid var(--ink);
+  border-radius: 0;
+  outline: none;
+}
+
+.author-input:focus {
+  background: #fffef9;
+  box-shadow: 4px 4px 0 var(--blue);
+}
+
+.author-input:disabled {
+  background: #e7e4dc;
+  color: var(--muted);
+}
+
+.post-error {
+  margin-bottom: 12px;
+  background: #fff4f2;
+  border: 2px solid var(--red);
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--red);
 }
 
 .post-actions {
@@ -600,12 +658,12 @@ body {
 }
 
 .post-btn {
-  min-height: 46px;
+  min-height: 48px;
   padding: 10px 8px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   border: 2.5px solid var(--ink);
   border-radius: 0;
   cursor: pointer;
@@ -617,7 +675,7 @@ body {
   box-shadow: 4px 4px 0 var(--ink);
 }
 
-.post-btn.primary:hover {
+.post-btn.primary:hover:not(:disabled) {
   background: #1733b0;
 }
 
@@ -627,19 +685,390 @@ body {
   box-shadow: 4px 4px 0 var(--yellow);
 }
 
-.post-btn.secondary:hover {
+.post-btn.secondary:hover:not(:disabled) {
   background: var(--yellow);
 }
 
+.post-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.post-done-box {
+  background: var(--yellow);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 12px;
+}
+
+.post-done-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.jump-board-btn {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  background: var(--ink);
+  color: #ffffff;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.jump-board-btn:hover {
+  background: var(--blue);
+}
+
+.post-skipped-box {
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--muted);
+}
+
 .prep-notice {
-  margin-top: 12px;
   background: var(--yellow);
   border: 2px solid var(--ink);
-  padding: 8px 10px;
+  padding: 10px 12px;
   font-size: 12px;
   font-weight: 900;
   color: var(--ink);
   letter-spacing: 0.06em;
+}
+
+/* ===== 今日の投稿（掲示板・脱構築カード） ===== */
+.board-section {
+  position: relative;
+  z-index: 2;
+  margin-top: 52px;
+  padding-top: 18px;
+  border-top: 3px solid var(--ink);
+}
+
+.board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.board-title {
+  margin: 0;
+}
+
+.board-title span {
+  display: inline-block;
+  background: var(--blue);
+  color: #ffffff;
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--yellow);
+  padding: 5px 14px;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  transform: rotate(1.1deg);
+}
+
+.board-count {
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  transform: rotate(-1.2deg);
+}
+
+.board-prep-box {
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 14px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.board-empty {
+  background: var(--paper);
+  border: 2.5px dashed var(--ink);
+  padding: 18px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.works-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.work-card {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  overflow: visible;
+}
+
+.work-card.tilt-a {
+  transform: rotate(-0.35deg);
+}
+
+.work-card.tilt-b {
+  transform: rotate(0.35deg);
+  box-shadow: -7px 7px 0 var(--blue);
+}
+
+.work-card.just-posted {
+  box-shadow: 7px 7px 0 var(--red);
+}
+
+.work-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--ink);
+  color: #ffffff;
+  padding: 10px 14px;
+}
+
+.work-author-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.work-author-label {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: var(--yellow);
+}
+
+.work-author-name {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  word-break: break-word;
+}
+
+.work-own-tag {
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 6px;
+  letter-spacing: 0.08em;
+}
+
+.work-total-stamp {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  background: var(--red);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  padding: 2px 9px;
+  transform: rotate(2deg);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-total-stamp span {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.work-total-stamp small {
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.work-themes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px 8px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--ink);
+}
+
+.work-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.work-theme-chip small {
+  font-size: 9px;
+  color: var(--red);
+  letter-spacing: 0.06em;
+}
+
+/* 掲示作品の本文のみ明朝体 */
+.work-body {
+  padding: 16px 14px;
+  font-family: var(--font-mincho), "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.9;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-bottom: 2px solid var(--ink);
+}
+
+.work-scores-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 2px solid var(--ink);
+}
+
+.work-score-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.work-score-cell:nth-child(2n) {
+  border-right: none;
+}
+
+.work-score-cell:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.work-score-cell b {
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-score-cell b small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.work-comment {
+  padding: 12px 14px;
+  background: #faf9f5;
+  border-left: 5px solid var(--blue);
+  border-bottom: 2px solid var(--ink);
+}
+
+.work-comment-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+
+.work-comment p {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.work-vote-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--paper);
+}
+
+.work-vote-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  transform: skewX(-6deg);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-vote-num {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.work-vote-unit {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--muted);
+}
+
+.work-vote-btn {
+  min-height: 42px;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  border: 2.5px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.work-vote-btn.voteable {
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.work-vote-btn.voteable:hover:not(:disabled) {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.work-vote-btn.voted {
+  background: var(--blue);
+  color: #ffffff;
+  box-shadow: none;
+  cursor: default;
+}
+
+.work-vote-btn.own {
+  background: #e7e4dc;
+  color: var(--muted);
+  border-color: #9a968c;
+  box-shadow: none;
+  cursor: default;
+}
+
+.work-vote-btn:disabled {
+  cursor: default;
 }
 
 .note {
@@ -650,6 +1079,12 @@ body {
   font-weight: 700;
   line-height: 1.8;
   color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .side-vertical {
+    display: none;
+  }
 }
 
 @media (max-width: 420px) {
@@ -672,9 +1107,5 @@ body {
 
   .counter-current {
     font-size: 32px;
-  }
-
-  .side-vertical {
-    display: none;
   }
 }
