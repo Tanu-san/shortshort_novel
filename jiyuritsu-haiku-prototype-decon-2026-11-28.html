@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時限式自由律俳句（試作・脱構築版）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f2f0eb;
+    --ink: #111;
+    --red: #e63229;
+    --blue: #1d3fd1;
+    --yellow: #f5c518;
+    --paper: #fff;
+  }
+  body {
+    font-family: "Helvetica Neue", -apple-system, "Hiragino Sans", sans-serif;
+    background: var(--bg);
+    background-image:
+      linear-gradient(rgba(17,17,17,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17,17,17,.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    color: var(--ink);
+    padding: 30px 14px 70px;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; position: relative; }
+  .diag { position: absolute; top: 120px; left: -30px; width: 130%; height: 3px; background: var(--red); transform: rotate(-7deg); z-index: 0; }
+  .side-vertical {
+    position: absolute; right: -8px; top: 210px;
+    writing-mode: vertical-rl; font-size: 12px; font-weight: 700; letter-spacing: .5em; color: var(--blue);
+  }
+
+  header { position: relative; z-index: 2; margin-bottom: 8px; }
+  .h-frag { display: inline-block; background: var(--ink); color: #fff; font-weight: 900; padding: 6px 12px; font-size: 26px; letter-spacing: .06em; transform: rotate(-2deg); }
+  .h-frag2 { display: inline-block; background: var(--red); color: #fff; font-weight: 900; padding: 4px 10px; font-size: 19px; margin-left: 38px; margin-top: 6px; transform: rotate(1.6deg); }
+  .h-frag3 { display: block; font-size: 12px; font-weight: 700; letter-spacing: .55em; margin-top: 10px; color: var(--ink); }
+  .date { font-size: 11px; font-weight: 700; letter-spacing: .25em; color: #fff; background: var(--blue); display: inline-block; padding: 3px 8px; margin: 14px 0 4px 56px; transform: rotate(-1deg); }
+
+  /* お題ブロック：衝突する面 */
+  .theme-zone { position: relative; z-index: 2; margin: 34px 0 4px; min-height: 150px; }
+  .theme-block-black { position: absolute; left: 6px; top: 22px; width: 62%; height: 104px; background: var(--ink); transform: rotate(2.4deg); }
+  .theme-block-paper {
+    position: relative; margin-left: auto; width: 72%; background: var(--paper);
+    border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--yellow);
+    transform: rotate(-1.8deg); padding: 16px 18px 14px;
+  }
+  .theme-label { font-size: 10px; font-weight: 900; letter-spacing: .45em; color: var(--red); }
+  .theme { font-family: "Hiragino Mincho ProN", serif; font-size: 46px; font-weight: 700; line-height: 1.15; }
+  .theme-sub { font-size: 11px; font-weight: 700; letter-spacing: .2em; margin-top: 4px; }
+
+  .timer-row { position: relative; z-index: 3; display: flex; align-items: flex-end; gap: 10px; margin-top: 6px; }
+  .timer { font-size: 92px; font-weight: 900; line-height: .9; transform: skewX(-8deg); letter-spacing: -.02em; }
+  .timer.danger { color: var(--red); }
+  .timer-label { font-size: 10px; font-weight: 900; letter-spacing: .3em; writing-mode: vertical-rl; height: 84px; }
+
+  textarea {
+    position: relative; z-index: 2; width: 100%; padding: 14px; font-size: 17px; line-height: 1.9;
+    border: 3px solid var(--ink); border-radius: 0; background: var(--paper);
+    min-height: 92px; resize: vertical; font-family: "Hiragino Mincho ProN", serif;
+    box-shadow: -8px 8px 0 var(--blue); margin-top: 14px;
+  }
+  textarea:disabled { background: #e6e3da; color: #9a968c; box-shadow: -8px 8px 0 #b9b5aa; }
+  .main-btn {
+    position: relative; z-index: 2; width: 78%; margin-top: 22px; padding: 15px; font-size: 16px; font-weight: 900; letter-spacing: .35em;
+    border: 3px solid var(--ink); border-radius: 0; background: var(--red); color: #fff; cursor: pointer;
+    transform: rotate(-1.2deg); box-shadow: 7px 7px 0 var(--ink);
+  }
+  .main-btn:disabled { background: #9a968c; box-shadow: 7px 7px 0 #55524b; cursor: not-allowed; }
+  .sub-btn {
+    position: relative; z-index: 2; width: 62%; margin-left: 30%; padding: 11px; font-size: 12px; font-weight: 900; letter-spacing: .25em;
+    border: 3px solid var(--ink); color: var(--ink); background: var(--paper); border-radius: 0; cursor: pointer; margin-top: 12px;
+    transform: rotate(1deg);
+  }
+
+  .eval-box { position: relative; z-index: 2; background: var(--paper); border: 3px solid var(--ink); padding: 18px; margin-top: 30px; transform: rotate(.7deg); box-shadow: -9px 9px 0 var(--red); }
+  .eval-score { font-size: 44px; font-weight: 900; color: var(--red); text-align: left; line-height: 1; }
+  .eval-score small { font-size: 13px; color: var(--ink); letter-spacing: .3em; }
+  .eval-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; padding: 8px 0; border-bottom: 2px solid var(--ink); }
+  .eval-comment { font-size: 14px; margin-top: 12px; line-height: 2; font-family: "Hiragino Mincho ProN", serif; }
+  .dummy { font-size: 10px; color: #9a968c; margin-top: 10px; letter-spacing: .15em; }
+
+  .poem-zone { position: relative; z-index: 2; margin-top: 30px; }
+  .poem-block {
+    background: var(--ink); color: #fff; padding: 22px 18px; width: 84%;
+    transform: rotate(-2deg); box-shadow: 10px 10px 0 var(--blue);
+  }
+  .poem-text { font-family: "Hiragino Mincho ProN", serif; font-size: 21px; line-height: 2; letter-spacing: .1em; white-space: pre-wrap; }
+  .poem-cap { font-size: 10px; font-weight: 900; letter-spacing: .4em; color: var(--yellow); margin-bottom: 8px; }
+
+  h2 { font-size: 20px; font-weight: 900; letter-spacing: .1em; margin: 44px 0 4px; transform: rotate(-1deg); }
+  h2 span { background: var(--yellow); padding: 2px 8px; }
+  .work { background: var(--paper); border: 2px solid var(--ink); padding: 13px 15px; margin-top: 12px; }
+  .work:nth-child(odd) { transform: rotate(.5deg); }
+  .work-text { font-size: 16px; line-height: 1.9; white-space: pre-wrap; font-family: "Hiragino Mincho ProN", serif; }
+  .work-meta { font-size: 10px; font-weight: 700; color: #6d6a61; margin-top: 6px; letter-spacing: .1em; }
+  .note { margin-top: 40px; font-size: 10px; color: #9a968c; line-height: 2; letter-spacing: .12em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="diag"></div>
+  <div class="side-vertical">ジユウリツハイ ク</div>
+  <header>
+    <span class="h-frag">時限式</span><br>
+    <span class="h-frag2">自由律俳句</span>
+    <span class="h-frag3">KOTOBA × HAIKU × 60SEC</span>
+    <div class="date" id="dateLabel"></div>
+  </header>
+
+  <div class="theme-zone">
+    <div class="theme-block-black"></div>
+    <div class="theme-block-paper">
+      <div class="theme-label">今日ノお題</div>
+      <div class="theme" id="theme"></div>
+      <div class="theme-sub">この言葉で、一句</div>
+    </div>
+  </div>
+
+  <div class="timer-row">
+    <div class="timer" id="timer">60</div>
+    <div class="timer-label">カウントダウン</div>
+  </div>
+
+  <textarea id="input" placeholder="ここに一句。季語も字数も自由、思うままに" disabled></textarea>
+  <button class="main-btn" id="startBtn">スタート</button>
+  <button class="main-btn" id="doneBtn" style="display:none">できた</button>
+
+  <div id="evalArea"></div>
+
+  <h2><span>投稿した作品</span></h2>
+  <div id="works"></div>
+
+  <div class="note">試作版（脱構築デザイン案）：お題は全員共通（日付で決まります）。AI評価はダミーで、実際のAI判定は本実装で接続します。投票掲示板はリリース段階で追加予定です。</div>
+</div>
+
+<script>
+const THEMES = ["スマホ","電池","傘","猫","駅","月","味噌汁","鍵","鏡","雪","自転車","手紙","金魚","時計","窓","鳥","川","森","島","船","灯台","砂漠","氷","炎","風船","眼鏡","切符","橋","城","庭","種","湯気","泡","影","光","音","歌","夢","秘密","地図","写真","映画","詩","辞書","鉛筆","鞄","帽子","手袋","財布","虹","雷","霧","波","貝殻","真珠","糸","布","紙","木","石","空","海","山","泉","滝","湖","布団","小銭","プリン","教室","カラス","会議","改札","段ボール","ラーメン","コンビニ","カレンダー","小包","自販機","終電","朝","ホーム","画面","沈黙","期限","風","山道","小路","横丁","市場","港","岬","洞窟","沼","池","谷"];
+
+function seedFromDate(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function mulberry32(a) { return function() { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function dateKey(d) { return "haiku-" + d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+
+const today = new Date();
+const theme = THEMES[Math.floor(mulberry32(seedFromDate(today))() * THEMES.length)];
+document.getElementById("theme").textContent = theme;
+const w = ["日","月","火","水","木","金","土"][today.getDay()];
+document.getElementById("dateLabel").textContent = today.getFullYear() + " / " + (today.getMonth()+1) + " / " + today.getDate() + "（" + w + "）";
+
+const input = document.getElementById("input");
+const startBtn = document.getElementById("startBtn");
+const doneBtn = document.getElementById("doneBtn");
+const timerEl = document.getElementById("timer");
+let timerId = null, remain = 60, finished = false;
+
+startBtn.onclick = () => {
+  startBtn.style.display = "none"; doneBtn.style.display = "";
+  input.disabled = false; input.focus();
+  timerId = setInterval(() => {
+    remain -= 1;
+    timerEl.textContent = remain;
+    if (remain <= 15) timerEl.classList.add("danger");
+    if (remain <= 0) finish();
+  }, 1000);
+};
+doneBtn.onclick = finish;
+
+function dummyEval(text) {
+  const usesTheme = text.includes(theme);
+  let a = usesTheme ? 34 : 16;
+  let b = 34;
+  if (/です|ます|である|だった|でした|ました/.test(text)) b -= 12;
+  if (/だから|ので|そして|でも|けど|ため/.test(text)) b -= 8;
+  const periods = (text.match(/。/g) || []).length;
+  if (periods >= 1) b -= 6 * periods;
+  if (text.length > 40) b -= 8;
+  if (/[^\s、。！？!？]$/.test(text) && !/だ$|る$|た$|い$|う$/.test(text)) b += 4;
+  b = Math.max(5, Math.min(34, b));
+  const len = text.length;
+  let c = (len >= 6 && len <= 35) ? 32 : 22;
+  if (text.includes("、") || text.includes("\n") || text.includes(" ")) c = Math.min(32, c + 2);
+  const total = a + b + c;
+  const comment = b <= 18 ? "少し「文」になっています。説明を削って、景色の断片だけを残すと俳句らしくなります。"
+    : total >= 90 ? "お題と自分の景色が重なっています。短いのに、読んだ後に景色が残る句です。"
+    : total >= 75 ? "景色が見える句です。お題の言葉をもう少し自分の側に引き寄せると、さらに締まります。"
+    : "まず形になりました。次は「何が見えたか」を1つだけ具体的にすると、句が立ち上がります。";
+  return { a, b, c, total, comment };
+}
+
+function finish() {
+  if (finished) return; finished = true;
+  clearInterval(timerId);
+  input.disabled = true; doneBtn.disabled = true;
+  const text = input.value.trim();
+  const area = document.getElementById("evalArea");
+  if (!text) { area.innerHTML = '<div class="eval-box"><div class="eval-comment">時間切れです。今日は未完成。明日また挑戦できます。</div></div>'; return; }
+  const ev = dummyEval(text);
+
+  const zone = document.createElement("div"); zone.className = "poem-zone";
+  const blk = document.createElement("div"); blk.className = "poem-block";
+  const cap = document.createElement("div"); cap.className = "poem-cap"; cap.textContent = "あなたの句";
+  const pt = document.createElement("div"); pt.className = "poem-text"; pt.textContent = text;
+  blk.append(cap, pt); zone.appendChild(blk);
+
+  const box = document.createElement("div"); box.className = "eval-box";
+  box.innerHTML = '<div class="eval-score"></div>'
+    + '<div class="eval-row"><span>お題との絡み</span><b>' + ev.a + '</b></div>'
+    + '<div class="eval-row"><span>俳句らしさ（文になっていないか）</span><b>' + ev.b + '</b></div>'
+    + '<div class="eval-row"><span>映像と余韻</span><b>' + ev.c + '</b></div>'
+    + '<div class="eval-comment"></div><div class="dummy">※ AI評価はダミー表示です（試作）</div>';
+  box.querySelector(".eval-score").innerHTML = ev.total + ' <small>点 ／ AI評価</small>';
+  box.querySelector(".eval-comment").textContent = ev.comment;
+
+  const postBtn = document.createElement("button"); postBtn.className = "main-btn"; postBtn.textContent = "この作品を投稿する";
+  postBtn.onclick = () => {
+    const works = JSON.parse(localStorage.getItem("haiku-works") || "[]");
+    works.unshift({ date: dateKey(today), theme, text, score: ev.total, votes: 0 });
+    localStorage.setItem("haiku-works", JSON.stringify(works));
+    postBtn.textContent = "投稿しました"; postBtn.disabled = true;
+    renderWorks();
+  };
+  const skipBtn = document.createElement("button"); skipBtn.className = "sub-btn"; skipBtn.textContent = "投稿せずに終わる";
+  skipBtn.onclick = () => { postBtn.disabled = true; skipBtn.textContent = "投稿しませんでした"; skipBtn.disabled = true; };
+  area.append(zone, box, postBtn, skipBtn);
+}
+
+function renderWorks() {
+  const works = JSON.parse(localStorage.getItem("haiku-works") || "[]");
+  const el = document.getElementById("works");
+  if (!works.length) { el.innerHTML = '<div class="work-meta">まだ投稿がありません</div>'; return; }
+  el.innerHTML = "";
+  works.forEach(wk => {
+    const d = document.createElement("div"); d.className = "work";
+    const t = document.createElement("div"); t.className = "work-text"; t.textContent = wk.text;
+    const m = document.createElement("div"); m.className = "work-meta";
+    m.textContent = wk.date + "／お題「" + wk.theme + "」／AI評価 " + wk.score + "点／獲得投票 " + wk.votes + "票";
+    d.append(t, m); el.appendChild(d);
+  });
+}
+renderWorks();
+</script>
+</body>
+</html>
